@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Học SQL Server Từ Zero</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+#sidebar {
+  width: 280px; min-width: 280px; background: #1e293b; height: 100vh;
+  position: sticky; top: 0; overflow-y: auto; border-right: 1px solid #334155;
+  display: flex; flex-direction: column;
+}
+#sidebar-header {
+  padding: 20px; background: #0f172a; border-bottom: 1px solid #334155;
+  text-align: center;
+}
+#sidebar-header h1 { font-size: 1.1rem; color: #38bdf8; font-weight: 700; }
+#sidebar-header p { font-size: 0.75rem; color: #64748b; margin-top: 4px; }
+
+.progress-bar-wrap { padding: 12px 20px; background: #1e293b; border-bottom: 1px solid #334155; }
+.progress-label { font-size: 0.72rem; color: #64748b; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-bar { height: 6px; background: #334155; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); border-radius: 3px; transition: width 0.4s; width: 0%; }
+
+#nav-list { list-style: none; padding: 8px 0; flex: 1; }
+#nav-list li a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+  color: #94a3b8; text-decoration: none; font-size: 0.82rem; cursor: pointer;
+  transition: all 0.2s; border-left: 3px solid transparent;
+}
+#nav-list li a:hover { background: #0f172a; color: #e2e8f0; }
+#nav-list li a.active { background: #0f172a; color: #38bdf8; border-left-color: #38bdf8; font-weight: 600; }
+#nav-list li a.done .nav-icon { color: #22c55e; }
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+.chapter-label { padding: 16px 20px 6px; font-size: 0.65rem; color: #475569; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+
+/* MAIN */
+#main { flex: 1; overflow-y: auto; }
+#content { max-width: 860px; margin: 0 auto; padding: 40px 32px; }
+
+/* LESSON */
+.lesson { display: none; animation: fadeIn 0.3s ease; }
+.lesson.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.lesson-badge { display: inline-block; padding: 4px 12px; background: #1e40af; color: #93c5fd; font-size: 0.7rem; border-radius: 20px; margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.lesson h2 { font-size: 1.8rem; color: #f1f5f9; margin-bottom: 8px; line-height: 1.3; }
+.lesson .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #1e293b; }
+
+.lesson p { color: #cbd5e1; line-height: 1.8; margin-bottom: 14px; font-size: 0.93rem; }
+.lesson h3 { color: #f1f5f9; font-size: 1.1rem; margin: 28px 0 12px; display: flex; align-items: center; gap: 8px; }
+.lesson h3::before { content: ''; display: block; width: 4px; height: 18px; background: #38bdf8; border-radius: 2px; }
+.lesson h4 { color: #94a3b8; font-size: 0.88rem; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* INFO BOXES */
+.box { border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-size: 0.875rem; line-height: 1.7; }
+.box-blue { background: #0c1e35; border: 1px solid #1d4ed8; color: #93c5fd; }
+.box-green { background: #052e16; border: 1px solid #166534; color: #86efac; }
+.box-yellow { background: #1c1500; border: 1px solid #854d0e; color: #fde68a; }
+.box-red { background: #1c0505; border: 1px solid #991b1b; color: #fca5a5; }
+.box-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+
+/* CODE */
+.code-block { background: #020817; border: 1px solid #1e293b; border-radius: 8px; margin: 16px 0; overflow: hidden; }
+.code-header { background: #0f172a; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
+.code-lang { font-size: 0.7rem; color: #64748b; font-weight: 600; text-transform: uppercase; }
+.copy-btn { background: none; border: 1px solid #334155; color: #64748b; padding: 3px 10px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+.code-block pre { padding: 16px; overflow-x: auto; font-size: 0.85rem; line-height: 1.7; }
+.code-block code { font-family: 'Cascadia Code', 'Consolas', monospace; }
+
+/* SQL syntax highlight */
+.kw { color: #38bdf8; font-weight: 600; }
+.fn { color: #a78bfa; }
+.str { color: #86efac; }
+.num { color: #fb923c; }
+.cm { color: #475569; font-style: italic; }
+.tbl { color: #fde68a; }
+.col { color: #e2e8f0; }
+
+/* TABLE */
+.sql-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.82rem; }
+.sql-table th { background: #1e293b; color: #38bdf8; padding: 10px 14px; text-align: left; border: 1px solid #334155; font-weight: 600; }
+.sql-table td { padding: 9px 14px; border: 1px solid #1e293b; color: #cbd5e1; }
+.sql-table tr:hover td { background: #0f172a; }
+
+/* EXERCISE */
+.exercise { background: #0a0f1e; border: 1px solid #1e3a5f; border-radius: 10px; padding: 24px; margin: 24px 0; }
+.exercise-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.exercise-num { background: #1e3a5f; color: #38bdf8; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+.exercise-title { color: #e2e8f0; font-weight: 600; font-size: 0.95rem; }
+.exercise p { color: #94a3b8; font-size: 0.875rem; margin-bottom: 16px; }
+.ex-textarea { width: 100%; background: #020817; border: 1px solid #334155; color: #e2e8f0; padding: 12px; border-radius: 6px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 0.82rem; resize: vertical; min-height: 90px; outline: none; line-height: 1.6; }
+.ex-textarea:focus { border-color: #38bdf8; }
+.ex-actions { display: flex; gap: 10px; margin-top: 10px; }
+.btn-check { background: #1d4ed8; color: #fff; border: none; padding: 8px 20px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+.btn-check:hover { background: #2563eb; }
+.btn-hint { background: none; border: 1px solid #334155; color: #64748b; padding: 8px 16px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; }
+.btn-hint:hover { border-color: #64748b; color: #94a3b8; }
+.ex-result { margin-top: 12px; padding: 12px 16px; border-radius: 6px; font-size: 0.82rem; display: none; }
+.ex-result.correct { background: #052e16; border: 1px solid #166534; color: #86efac; }
+.ex-result.wrong { background: #1c0505; border: 1px solid #991b1b; color: #fca5a5; }
+.ex-result.hint { background: #1c1500; border: 1px solid #854d0e; color: #fde68a; }
+
+/* NAV BUTTONS */
+.lesson-nav { display: flex; justify-content: space-between; margin-top: 48px; padding-top: 24px; border-top: 1px solid #1e293b; }
+.nav-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; border: none; transition: all 0.2s; text-decoration: none; }
+.nav-btn-prev { background: #1e293b; color: #94a3b8; }
+.nav-btn-prev:hover { background: #334155; color: #e2e8f0; }
+.nav-btn-next { background: #1d4ed8; color: #fff; }
+.nav-btn-next:hover { background: #2563eb; }
+.nav-btn:disabled, .nav-btn.hidden { opacity: 0; pointer-events: none; }
+
+/* COMPLETE BADGE */
+.complete-btn { display: block; width: 100%; padding: 12px; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-top: 16px; transition: opacity 0.2s; }
+.complete-btn:hover { opacity: 0.9; }
+
+/* HERO */
+.hero { text-align: center; padding: 60px 20px; }
+.hero-icon { font-size: 4rem; margin-bottom: 20px; }
+.hero h2 { font-size: 2.2rem; color: #f1f5f9; margin-bottom: 12px; }
+.hero p { color: #64748b; font-size: 1rem; max-width: 500px; margin: 0 auto 32px; line-height: 1.7; }
+.start-btn { display: inline-block; background: linear-gradient(135deg, #1d4ed8, #7c3aed); color: #fff; padding: 14px 36px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; border: none; transition: opacity 0.2s; }
+.start-btn:hover { opacity: 0.9; }
+.features { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 40px; text-align: left; }
+.feature { background: #1e293b; border-radius: 10px; padding: 18px; border: 1px solid #334155; }
+.feature-icon { font-size: 1.5rem; margin-bottom: 8px; }
+.feature h4 { color: #e2e8f0; font-size: 0.85rem; margin-bottom: 6px; }
+.feature p { color: #64748b; font-size: 0.78rem; line-height: 1.5; margin: 0; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+@media (max-width: 768px) {
+  #sidebar { width: 60px; min-width: 60px; }
+  #sidebar-header h1, #sidebar-header p, .chapter-label, #nav-list li a span, .progress-bar-wrap { display: none; }
+  #nav-list li a { justify-content: center; padding: 12px; }
+  #content { padding: 24px 16px; }
+  .features { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <h1>🗄️ SQL Server</h1>
+    <p>Học từ Zero</p>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Tiến độ</span><span id="progress-text">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+  <ul id="nav-list">
+    <li><a onclick="showLesson('home')" id="nav-home" class="active"><span class="nav-icon">🏠</span><span>Trang chủ</span></a></li>
+    <div class="chapter-label">Chương 1: Nền tảng</div>
+    <li><a onclick="showLesson('l01')" id="nav-l01"><span class="nav-icon">📖</span><span>1. SQL là gì?</span></a></li>
+    <li><a onclick="showLesson('l02')" id="nav-l02"><span class="nav-icon">🗂️</span><span>2. Database & Table</span></a></li>
+    <li><a onclick="showLesson('l03')" id="nav-l03"><span class="nav-icon">🔍</span><span>3. Câu lệnh SELECT</span></a></li>
+    <li><a onclick="showLesson('l04')" id="nav-l04"><span class="nav-icon">🎯</span><span>4. Lọc dữ liệu WHERE</span></a></li>
+    <li><a onclick="showLesson('l05')" id="nav-l05"><span class="nav-icon">🔤</span><span>5. Sắp xếp ORDER BY</span></a></li>
+    <div class="chapter-label">Chương 2: Thao tác dữ liệu</div>
+    <li><a onclick="showLesson('l06')" id="nav-l06"><span class="nav-icon">➕</span><span>6. Thêm dữ liệu INSERT</span></a></li>
+    <li><a onclick="showLesson('l07')" id="nav-l07"><span class="nav-icon">✏️</span><span>7. Cập nhật UPDATE</span></a></li>
+    <li><a onclick="showLesson('l08')" id="nav-l08"><span class="nav-icon">🗑️</span><span>8. Xóa dữ liệu DELETE</span></a></li>
+    <div class="chapter-label">Chương 3: Nâng cao</div>
+    <li><a onclick="showLesson('l09')" id="nav-l09"><span class="nav-icon">📊</span><span>9. GROUP BY & Tổng hợp</span></a></li>
+    <li><a onclick="showLesson('l10')" id="nav-l10"><span class="nav-icon">🔗</span><span>10. Kết hợp JOIN</span></a></li>
+    <li><a onclick="showLesson('l11')" id="nav-l11"><span class="nav-icon">🏆</span><span>11. Bài tập tổng hợp</span></a></li>
+  </ul>
+</nav>
+
+<main id="main">
+<div id="content">
+
+<!-- HOME -->
+<div class="lesson active" id="lesson-home">
+  <div class="hero">
+    <div class="hero-icon">🗄️</div>
+    <h2>Học SQL Server Từ Zero</h2>
+    <p>Khóa học miễn phí dành cho người <strong style="color:#38bdf8">hoàn toàn chưa biết gì về lập trình</strong>. Học từng bước với ví dụ thực tế và bài tập có hướng dẫn.</p>
+    <button class="start-btn" onclick="showLesson('l01')">Bắt đầu học ngay →</button>
+    <div class="features">
+      <div class="feature"><div class="feature-icon">📚</div><h4>11 bài học chi tiết</h4><p>Từ cơ bản đến nâng cao, giải thích từng chữ một.</p></div>
+      <div class="feature"><div class="feature-icon">✏️</div><h4>Bài tập có kiểm tra</h4><p>Tự làm bài và kiểm tra đáp án ngay trên trang web.</p></div>
+      <div class="feature"><div class="feature-icon">💡</div><h4>Ví dụ thực tế</h4><p>Dùng dữ liệu cửa hàng, học sinh — dễ hình dung.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- BÀI 1 -->
+<div class="lesson" id="lesson-l01">
+  <span class="lesson-badge">Bài 1 · Chương 1</span>
+  <h2>SQL là gì? Tại sao cần học?</h2>
+  <p class="subtitle">Hiểu khái niệm cơ bản trước khi bắt đầu viết code</p>
+
+  <div class="box box-blue"><div class="box-title">💡 Giải thích đơn giản</div>
+  Hãy tưởng tượng bạn có một cuốn sổ ghi tên tất cả khách hàng của cửa hàng. SQL (đọc là "Si-Queo-El") là ngôn ngữ giúp bạn <strong>nói chuyện với máy tính</strong> để tìm kiếm, thêm, sửa, xóa thông tin trong cuốn sổ đó — nhưng cuốn sổ đó có thể chứa hàng triệu dòng dữ liệu!
+  </div>
+
+  <h3>SQL dùng để làm gì?</h3>
+  <p>SQL (Structured Query Language — Ngôn ngữ Truy vấn Có cấu trúc) được dùng để làm việc với <strong>cơ sở dữ liệu (database)</strong>. Hầu hết các ứng dụng hiện đại đều dùng database để lưu trữ dữ liệu:</p>
+
+  <table class="sql-table">
+    <tr><th>Ứng dụng</th><th>Dữ liệu được lưu</th></tr>
+    <tr><td>🛒 Shopee / Lazada</td><td>Sản phẩm, đơn hàng, khách hàng</td></tr>
+    <tr><td>🏦 Ngân hàng</td><td>Tài khoản, giao dịch, số dư</td></tr>
+    <tr><td>🏥 Bệnh viện</td><td>Bệnh nhân, lịch khám, kết quả xét nghiệm</td></tr>
+    <tr><td>🎓 Trường học</td><td>Học sinh, điểm số, lớp học</td></tr>
+  </table>
+
+  <h3>SQL Server là gì?</h3>
+  <p><strong>SQL Server</strong> là phần mềm quản lý database do Microsoft sản xuất. Nó giống như một "tủ hồ sơ thông minh khổng lồ" — bạn dùng SQL để ra lệnh cho tủ hồ sơ đó tìm kiếm, sắp xếp, hay lưu thêm tài liệu.</p>
+
+  <div class="box box-green"><div class="box-title">✅ Bạn sẽ học được gì?</div>
+  Sau khóa học này, bạn có thể: lấy dữ liệu từ database, lọc và sắp xếp kết quả, thêm/sửa/xóa dữ liệu, tổng hợp số liệu thống kê, và kết hợp dữ liệu từ nhiều bảng.
+  </div>
+
+  <h3>Cách đọc lệnh SQL</h3>
+  <p>SQL viết gần giống tiếng Anh thông thường. Ví dụ câu lệnh đầu tiên:</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Lấy tất cả thông tin từ bảng KhachHang</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">KhachHang</span></code></pre>
+  </div>
+
+  <p>Đọc như tiếng Anh: <em>"SELECT (chọn) * (tất cả) FROM (từ) KhachHang (bảng Khách Hàng)"</em>. Rất dễ hiểu phải không?</p>
+
+  <div class="box box-yellow"><div class="box-title">⚠️ Lưu ý</div>
+  Dòng bắt đầu bằng <code>--</code> là <strong>ghi chú (comment)</strong> — máy tính sẽ bỏ qua, chỉ để người đọc hiểu. Bạn nên viết ghi chú thường xuyên!
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l01')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev hidden">← Trước</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l02')">Bài 2: Database & Table →</button>
+  </div>
+</div>
+
+<!-- BÀI 2 -->
+<div class="lesson" id="lesson-l02">
+  <span class="lesson-badge">Bài 2 · Chương 1</span>
+  <h2>Database & Table — Kho dữ liệu của bạn</h2>
+  <p class="subtitle">Hiểu cách dữ liệu được tổ chức trước khi thao tác</p>
+
+  <h3>Database là gì?</h3>
+  <p>Database (cơ sở dữ liệu) giống như một <strong>ngăn tủ hồ sơ</strong>. Bên trong ngăn tủ có nhiều <strong>Table (bảng)</strong>, mỗi bảng lưu một loại thông tin khác nhau.</p>
+
+  <div class="box box-blue"><div class="box-title">💡 Ví dụ thực tế</div>
+  Cửa hàng điện thoại có database tên <code>CuaHangDienThoai</code>. Bên trong có các bảng: <code>SanPham</code> (danh sách điện thoại), <code>KhachHang</code> (danh sách khách), <code>DonHang</code> (các đơn mua hàng).
+  </div>
+
+  <h3>Table — Bảng dữ liệu</h3>
+  <p>Table giống hệt một bảng Excel — có <strong>cột (column)</strong> và <strong>hàng (row)</strong>:</p>
+
+  <table class="sql-table">
+    <tr><th>MaKH</th><th>HoTen</th><th>Email</th><th>DiaChi</th><th>NamSinh</th></tr>
+    <tr><td>1</td><td>Nguyễn Văn An</td><td>an@gmail.com</td><td>Hà Nội</td><td>1990</td></tr>
+    <tr><td>2</td><td>Trần Thị Bình</td><td>binh@gmail.com</td><td>TP.HCM</td><td>1995</td></tr>
+    <tr><td>3</td><td>Lê Văn Cường</td><td>cuong@gmail.com</td><td>Đà Nẵng</td><td>1988</td></tr>
+  </table>
+
+  <h4>Các thành phần của Table:</h4>
+  <ul style="color:#cbd5e1; font-size:0.9rem; line-height:2; margin-left:20px; margin-bottom:14px;">
+    <li><strong style="color:#38bdf8">Column (Cột):</strong> Mỗi cột là một loại thông tin (VD: HoTen, Email)</li>
+    <li><strong style="color:#38bdf8">Row (Hàng/Bản ghi):</strong> Mỗi hàng là thông tin của một đối tượng (VD: 1 khách hàng)</li>
+    <li><strong style="color:#38bdf8">Primary Key (Khóa chính):</strong> Cột có giá trị duy nhất để nhận diện hàng (VD: MaKH)</li>
+  </ul>
+
+  <h3>Kiểu dữ liệu — Loại dữ liệu trong mỗi cột</h3>
+  <p>Mỗi cột chỉ chứa một kiểu dữ liệu nhất định. Đây là các kiểu hay dùng:</p>
+
+  <table class="sql-table">
+    <tr><th>Kiểu dữ liệu</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+    <tr><td><code style="color:#a78bfa">INT</code></td><td>Số nguyên</td><td>1, 42, -5, 1000</td></tr>
+    <tr><td><code style="color:#a78bfa">DECIMAL(8,2)</code></td><td>Số thập phân (8 chữ số, 2 chữ sau dấu phẩy)</td><td>15990000.50</td></tr>
+    <tr><td><code style="color:#a78bfa">NVARCHAR(100)</code></td><td>Văn bản Unicode tối đa 100 ký tự</td><td>Nguyễn Văn An</td></tr>
+    <tr><td><code style="color:#a78bfa">DATE</code></td><td>Ngày tháng năm</td><td>2024-03-15</td></tr>
+    <tr><td><code style="color:#a78bfa">BIT</code></td><td>Đúng/Sai (1 hoặc 0)</td><td>1 (có), 0 (không)</td></tr>
+  </table>
+
+  <h3>Tạo Database và Table</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Bước 1: Tạo database mới</span>
+<span class="kw">CREATE DATABASE</span> <span class="tbl">QuanLyHocSinh</span>;
+
+<span class="cm">-- Bước 2: Chọn database để làm việc</span>
+<span class="kw">USE</span> <span class="tbl">QuanLyHocSinh</span>;
+
+<span class="cm">-- Bước 3: Tạo bảng HocSinh</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">HocSinh</span> (
+    <span class="col">MaHS</span>     <span class="fn">INT</span>           <span class="kw">PRIMARY KEY IDENTITY</span>(1,1), <span class="cm">-- Tự động tăng</span>
+    <span class="col">HoTen</span>    <span class="fn">NVARCHAR</span>(100) <span class="kw">NOT NULL</span>,   <span class="cm">-- Bắt buộc phải có</span>
+    <span class="col">Lop</span>      <span class="fn">NVARCHAR</span>(10),
+    <span class="col">DiemTB</span>   <span class="fn">DECIMAL</span>(4,2),              <span class="cm">-- VD: 8.50</span>
+    <span class="col">GioiTinh</span> <span class="fn">NVARCHAR</span>(3),               <span class="cm">-- Nam / Nữ</span>
+    <span class="col">NgaySinh</span> <span class="fn">DATE</span>
+);</code></pre>
+  </div>
+
+  <div class="box box-green"><div class="box-title">✅ Giải thích từng dòng</div>
+  • <code>IDENTITY(1,1)</code>: MaHS tự động tăng từ 1, mỗi lần tăng 1<br>
+  • <code>NOT NULL</code>: Cột này bắt buộc phải có giá trị, không được để trống<br>
+  • <code>PRIMARY KEY</code>: Đây là khóa chính — mỗi học sinh có mã duy nhất
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l02')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l01')">← Bài 1</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l03')">Bài 3: SELECT →</button>
+  </div>
+</div>
+
+<!-- BÀI 3 -->
+<div class="lesson" id="lesson-l03">
+  <span class="lesson-badge">Bài 3 · Chương 1</span>
+  <h2>Câu lệnh SELECT — Lấy dữ liệu</h2>
+  <p class="subtitle">Đây là lệnh bạn sẽ dùng nhiều nhất trong SQL</p>
+
+  <p>SELECT dùng để <strong>truy vấn (query)</strong> — tức là "hỏi" database và nhận lại dữ liệu. Hãy tưởng tượng bạn đang hỏi nhân viên văn phòng: <em>"Cho tôi xem danh sách tất cả học sinh."</em></p>
+
+  <h3>Dữ liệu mẫu — Bảng HocSinh</h3>
+  <p>Trong các bài học tiếp theo, chúng ta sẽ dùng bảng này:</p>
+  <table class="sql-table">
+    <tr><th>MaHS</th><th>HoTen</th><th>Lop</th><th>DiemTB</th><th>GioiTinh</th><th>NgaySinh</th></tr>
+    <tr><td>1</td><td>Nguyễn Văn An</td><td>10A1</td><td>8.50</td><td>Nam</td><td>2007-05-12</td></tr>
+    <tr><td>2</td><td>Trần Thị Bình</td><td>10A2</td><td>9.20</td><td>Nữ</td><td>2007-03-20</td></tr>
+    <tr><td>3</td><td>Lê Văn Cường</td><td>10A1</td><td>7.80</td><td>Nam</td><td>2007-08-15</td></tr>
+    <tr><td>4</td><td>Phạm Thị Dung</td><td>10A2</td><td>9.50</td><td>Nữ</td><td>2007-01-30</td></tr>
+    <tr><td>5</td><td>Hoàng Văn Em</td><td>10A1</td><td>6.30</td><td>Nam</td><td>2007-11-05</td></tr>
+  </table>
+
+  <h3>Lấy tất cả dữ liệu</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Dấu * có nghĩa là "tất cả cột"</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>;</code></pre>
+  </div>
+  <p>Kết quả: Trả về toàn bộ 5 hàng và tất cả cột của bảng.</p>
+
+  <h3>Chọn cột cụ thể</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Chỉ lấy họ tên và điểm, không lấy các cột khác</span>
+<span class="kw">SELECT</span> <span class="col">HoTen</span>, <span class="col">DiemTB</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>;</code></pre>
+  </div>
+  <p>Kết quả: Chỉ hiện 2 cột HoTen và DiemTB.</p>
+
+  <h3>Đặt tên hiển thị khác (Alias)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- AS: đổi tên hiển thị của cột (không thay đổi database)</span>
+<span class="kw">SELECT</span>
+    <span class="col">HoTen</span>   <span class="kw">AS</span> <span class="str">'Họ và Tên'</span>,
+    <span class="col">DiemTB</span>  <span class="kw">AS</span> <span class="str">'Điểm Trung Bình'</span>,
+    <span class="col">Lop</span>     <span class="kw">AS</span> <span class="str">'Lớp'</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>;</code></pre>
+  </div>
+
+  <h3>TOP — Giới hạn số hàng trả về</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Chỉ lấy 3 học sinh đầu tiên</span>
+<span class="kw">SELECT TOP</span> <span class="num">3</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>;
+
+<span class="cm">-- Lấy 10% số hàng</span>
+<span class="kw">SELECT TOP</span> <span class="num">10</span> <span class="kw">PERCENT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>;</code></pre>
+  </div>
+
+  <h3>DISTINCT — Loại bỏ trùng lặp</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Có bao nhiêu lớp khác nhau?</span>
+<span class="kw">SELECT DISTINCT</span> <span class="col">Lop</span> <span class="kw">FROM</span> <span class="tbl">HocSinh</span>;
+<span class="cm">-- Kết quả: 10A1, 10A2 (không bị lặp)</span></code></pre>
+  </div>
+
+  <!-- BÀI TẬP -->
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">1</div><div class="exercise-title">Lấy họ tên và lớp</div></div>
+    <p>Viết lệnh SELECT để lấy cột <strong>HoTen</strong> và <strong>Lop</strong> từ bảng <strong>HocSinh</strong>.</p>
+    <textarea class="ex-textarea" id="ex3-1" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex3-1', ['select hoTen, lop from hocsinh', 'select hoten, lop from hocsinh'], 'ex3-1-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex3-1-result', 'Gợi ý: SELECT [cột1], [cột2] FROM [tênBảng]')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex3-1-result"></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">2</div><div class="exercise-title">Lấy 2 học sinh đầu tiên</div></div>
+    <p>Viết lệnh SELECT lấy <strong>tất cả cột</strong> nhưng chỉ <strong>2 hàng đầu tiên</strong> từ bảng HocSinh.</p>
+    <textarea class="ex-textarea" id="ex3-2" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex3-2', ['select top 2 * from hocsinh'], 'ex3-2-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex3-2-result', 'Gợi ý: SELECT TOP [số] * FROM [tênBảng]')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex3-2-result"></div>
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l03')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l02')">← Bài 2</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l04')">Bài 4: WHERE →</button>
+  </div>
+</div>
+
+<!-- BÀI 4 -->
+<div class="lesson" id="lesson-l04">
+  <span class="lesson-badge">Bài 4 · Chương 1</span>
+  <h2>Lọc dữ liệu với WHERE</h2>
+  <p class="subtitle">Tìm đúng dữ liệu bạn cần trong hàng triệu bản ghi</p>
+
+  <p>WHERE giống như bộ lọc — bạn chỉ lấy những hàng <strong>thỏa điều kiện</strong> mà bạn đặt ra. Ví dụ: "Chỉ cho tôi xem học sinh lớp 10A1."</p>
+
+  <h3>Các toán tử so sánh</h3>
+  <table class="sql-table">
+    <tr><th>Toán tử</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+    <tr><td><code>=</code></td><td>Bằng</td><td><code>DiemTB = 9.20</code></td></tr>
+    <tr><td><code>&lt;&gt;</code> hoặc <code>!=</code></td><td>Khác</td><td><code>GioiTinh &lt;&gt; 'Nam'</code></td></tr>
+    <tr><td><code>&gt;</code></td><td>Lớn hơn</td><td><code>DiemTB &gt; 8.0</code></td></tr>
+    <tr><td><code>&lt;</code></td><td>Nhỏ hơn</td><td><code>DiemTB &lt; 5.0</code></td></tr>
+    <tr><td><code>&gt;=</code></td><td>Lớn hơn hoặc bằng</td><td><code>DiemTB &gt;= 8.0</code></td></tr>
+    <tr><td><code>&lt;=</code></td><td>Nhỏ hơn hoặc bằng</td><td><code>DiemTB &lt;= 5.0</code></td></tr>
+  </table>
+
+  <h3>Lọc theo điều kiện đơn giản</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Lấy tất cả học sinh lớp 10A1</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">Lop</span> = <span class="str">'10A1'</span>;
+
+<span class="cm">-- Lấy học sinh có điểm TB trên 8.0</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">DiemTB</span> > <span class="num">8.0</span>;</code></pre>
+  </div>
+
+  <div class="box box-yellow"><div class="box-title">⚠️ Lưu ý quan trọng</div>
+  Khi so sánh <strong>văn bản (chữ)</strong>, phải đặt trong dấu nháy đơn: <code>'10A1'</code>, <code>'Nam'</code><br>
+  Khi so sánh <strong>số</strong>, không cần dấu nháy: <code>8.0</code>, <code>100</code>
+  </div>
+
+  <h3>Kết hợp nhiều điều kiện</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- AND: cả hai điều kiện phải đúng</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">Lop</span> = <span class="str">'10A1'</span> <span class="kw">AND</span> <span class="col">GioiTinh</span> = <span class="str">'Nữ'</span>;
+
+<span class="cm">-- OR: một trong hai điều kiện đúng là được</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">Lop</span> = <span class="str">'10A1'</span> <span class="kw">OR</span> <span class="col">Lop</span> = <span class="str">'10A2'</span>;
+
+<span class="cm">-- NOT: đảo ngược điều kiện</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE NOT</span> <span class="col">GioiTinh</span> = <span class="str">'Nam'</span>;</code></pre>
+  </div>
+
+  <h3>BETWEEN — Khoảng giá trị</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Học sinh có điểm từ 7.0 đến 9.0 (bao gồm cả 7.0 và 9.0)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">DiemTB</span> <span class="kw">BETWEEN</span> <span class="num">7.0</span> <span class="kw">AND</span> <span class="num">9.0</span>;</code></pre>
+  </div>
+
+  <h3>IN — Thuộc danh sách</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Học sinh thuộc lớp 10A1 HOẶC 10B2 HOẶC 10C3</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">Lop</span> <span class="kw">IN</span> (<span class="str">'10A1'</span>, <span class="str">'10B2'</span>, <span class="str">'10C3'</span>);</code></pre>
+  </div>
+
+  <h3>LIKE — Tìm kiếm văn bản</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- % là ký tự đại diện cho "bất kỳ chuỗi nào"</span>
+
+<span class="cm">-- Tên bắt đầu bằng "Nguyễn"</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">HoTen</span> <span class="kw">LIKE</span> <span class="str">'Nguyễn%'</span>;
+
+<span class="cm">-- Tên có chứa chữ "Văn" ở bất kỳ vị trí nào</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">HoTen</span> <span class="kw">LIKE</span> <span class="str">'%Văn%'</span>;
+
+<span class="cm">-- _ là ký tự đại diện cho đúng 1 ký tự</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">Lop</span> <span class="kw">LIKE</span> <span class="str">'10_1'</span>; <span class="cm">-- khớp: 10A1, 10B1, 10C1...</span></code></pre>
+  </div>
+
+  <h3>IS NULL — Giá trị trống</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- NULL là giá trị trống (chưa có dữ liệu)</span>
+<span class="cm">-- Không dùng = NULL mà phải dùng IS NULL</span>
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span> <span class="kw">WHERE</span> <span class="col">DiemTB</span> <span class="kw">IS NULL</span>;     <span class="cm">-- chưa có điểm</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span> <span class="kw">WHERE</span> <span class="col">DiemTB</span> <span class="kw">IS NOT NULL</span>;  <span class="cm">-- đã có điểm</span></code></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">1</div><div class="exercise-title">Tìm học sinh giỏi</div></div>
+    <p>Viết lệnh lấy <strong>tất cả thông tin</strong> học sinh có <strong>DiemTB lớn hơn hoặc bằng 9.0</strong>.</p>
+    <textarea class="ex-textarea" id="ex4-1" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex4-1', ['select * from hocsinh where diemtb >= 9.0', 'select * from hocsinh where diemtb>=9.0', 'select * from hocsinh where diemtb >= 9'], 'ex4-1-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex4-1-result', 'Gợi ý: SELECT * FROM HocSinh WHERE DiemTB >= [số]')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex4-1-result"></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">2</div><div class="exercise-title">Lọc theo nhiều điều kiện</div></div>
+    <p>Viết lệnh lấy học sinh <strong>lớp 10A1</strong> VÀ <strong>giới tính Nam</strong>.</p>
+    <textarea class="ex-textarea" id="ex4-2" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex4-2', ['select * from hocsinh where lop = \'10a1\' and gioitinh = \'nam\'', 'select * from hocsinh where lop=\'10a1\' and gioitinh=\'nam\''], 'ex4-2-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex4-2-result', 'Gợi ý: ... WHERE Lop = \'10A1\' AND GioiTinh = \'Nam\'')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex4-2-result"></div>
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l04')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l03')">← Bài 3</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l05')">Bài 5: ORDER BY →</button>
+  </div>
+</div>
+
+<!-- BÀI 5 -->
+<div class="lesson" id="lesson-l05">
+  <span class="lesson-badge">Bài 5 · Chương 1</span>
+  <h2>Sắp xếp kết quả với ORDER BY</h2>
+  <p class="subtitle">Hiển thị dữ liệu theo thứ tự bạn muốn</p>
+
+  <p>ORDER BY sắp xếp kết quả theo một hoặc nhiều cột. Mặc định sắp xếp từ nhỏ đến lớn (A→Z, 1→9).</p>
+
+  <h3>Sắp xếp cơ bản</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- ASC: tăng dần (mặc định, có thể bỏ qua)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">ORDER BY</span> <span class="col">DiemTB</span> <span class="kw">ASC</span>;
+
+<span class="cm">-- DESC: giảm dần (điểm cao nhất lên đầu)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">ORDER BY</span> <span class="col">DiemTB</span> <span class="kw">DESC</span>;
+
+<span class="cm">-- Sắp xếp theo tên (A đến Z)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">ORDER BY</span> <span class="col">HoTen</span>;</code></pre>
+  </div>
+
+  <h3>Sắp xếp nhiều cột</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Sắp xếp theo Lớp trước, trong cùng lớp thì sắp theo Điểm giảm dần</span>
+<span class="kw">SELECT</span> <span class="col">HoTen</span>, <span class="col">Lop</span>, <span class="col">DiemTB</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">ORDER BY</span> <span class="col">Lop</span> <span class="kw">ASC</span>, <span class="col">DiemTB</span> <span class="kw">DESC</span>;</code></pre>
+  </div>
+
+  <h3>Kết hợp WHERE và ORDER BY</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Lấy học sinh lớp 10A1, sắp theo điểm từ cao đến thấp</span>
+<span class="kw">SELECT</span> <span class="col">HoTen</span>, <span class="col">DiemTB</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">Lop</span> = <span class="str">'10A1'</span>
+<span class="kw">ORDER BY</span> <span class="col">DiemTB</span> <span class="kw">DESC</span>;
+
+<span class="cm">-- Top 3 học sinh điểm cao nhất</span>
+<span class="kw">SELECT TOP</span> <span class="num">3</span> <span class="col">HoTen</span>, <span class="col">DiemTB</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">ORDER BY</span> <span class="col">DiemTB</span> <span class="kw">DESC</span>;</code></pre>
+  </div>
+
+  <div class="box box-blue"><div class="box-title">📋 Thứ tự viết câu lệnh SELECT đầy đủ</div>
+  <strong>SELECT</strong> [cột] → <strong>FROM</strong> [bảng] → <strong>WHERE</strong> [điều kiện] → <strong>ORDER BY</strong> [cột sắp xếp]<br><br>
+  Bạn <strong>phải</strong> viết đúng thứ tự này — SQL sẽ báo lỗi nếu đặt sai vị trí!
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">1</div><div class="exercise-title">Bảng xếp hạng điểm</div></div>
+    <p>Viết lệnh lấy <strong>HoTen</strong> và <strong>DiemTB</strong> của tất cả học sinh, sắp xếp theo điểm <strong>từ cao đến thấp</strong>.</p>
+    <textarea class="ex-textarea" id="ex5-1" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex5-1', ['select hoten, diemtb from hocsinh order by diemtb desc'], 'ex5-1-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex5-1-result', 'Gợi ý: SELECT HoTen, DiemTB FROM HocSinh ORDER BY DiemTB DESC')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex5-1-result"></div>
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l05')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l04')">← Bài 4</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l06')">Bài 6: INSERT →</button>
+  </div>
+</div>
+
+<!-- BÀI 6 -->
+<div class="lesson" id="lesson-l06">
+  <span class="lesson-badge">Bài 6 · Chương 2</span>
+  <h2>Thêm dữ liệu với INSERT INTO</h2>
+  <p class="subtitle">Thêm bản ghi mới vào bảng</p>
+
+  <h3>Cú pháp INSERT</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Cách 1: Chỉ định tên cột (khuyến nghị)</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">HocSinh</span> (<span class="col">HoTen</span>, <span class="col">Lop</span>, <span class="col">DiemTB</span>, <span class="col">GioiTinh</span>, <span class="col">NgaySinh</span>)
+<span class="kw">VALUES</span> (<span class="str">'Vũ Thị Hoa'</span>, <span class="str">'10A2'</span>, <span class="num">8.90</span>, <span class="str">'Nữ'</span>, <span class="str">'2007-06-18'</span>);
+
+<span class="cm">-- Cách 2: Không chỉ định tên cột (phải nhập đúng thứ tự và đủ cột)</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">HocSinh</span>
+<span class="kw">VALUES</span> (<span class="str">'Vũ Thị Hoa'</span>, <span class="str">'10A2'</span>, <span class="num">8.90</span>, <span class="str">'Nữ'</span>, <span class="str">'2007-06-18'</span>);</code></pre>
+  </div>
+
+  <div class="box box-yellow"><div class="box-title">⚠️ Lưu ý</div>
+  • Cột <strong>MaHS</strong> không cần nhập vì có <code>IDENTITY</code> — tự động tăng<br>
+  • Văn bản: dùng dấu nháy đơn <code>'...'</code><br>
+  • Ngày tháng: định dạng <code>'YYYY-MM-DD'</code> (năm-tháng-ngày)<br>
+  • Nếu cột cho phép NULL, bạn có thể nhập <code>NULL</code> để để trống
+  </div>
+
+  <h3>Thêm nhiều hàng cùng lúc</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="kw">INSERT INTO</span> <span class="tbl">HocSinh</span> (<span class="col">HoTen</span>, <span class="col">Lop</span>, <span class="col">DiemTB</span>, <span class="col">GioiTinh</span>)
+<span class="kw">VALUES</span>
+    (<span class="str">'Đinh Văn Giang'</span>, <span class="str">'10A1'</span>, <span class="num">7.50</span>, <span class="str">'Nam'</span>),
+    (<span class="str">'Bùi Thị Hà'</span>,    <span class="str">'10A2'</span>, <span class="num">8.10</span>, <span class="str">'Nữ'</span>),
+    (<span class="str">'Đỗ Văn Inh'</span>,    <span class="str">'10A1'</span>, <span class="num">6.80</span>, <span class="str">'Nam'</span>);</code></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">1</div><div class="exercise-title">Thêm học sinh mới</div></div>
+    <p>Viết lệnh thêm học sinh: <strong>Ngô Thị Kim</strong>, lớp <strong>10A2</strong>, điểm TB <strong>9.10</strong>, giới tính <strong>Nữ</strong>. (Bỏ qua NgaySinh)</p>
+    <textarea class="ex-textarea" id="ex6-1" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex6-1', ['insert into hocsinh (hoten, lop, diemtb, gioitinh) values (\'ngô thị kim\', \'10a2\', 9.10, \'nữ\')', 'insert into hocsinh (hoten, lop, diemtb, gioitinh) values (\'ngô thị kim\', \'10a2\', 9.1, \'nữ\')'], 'ex6-1-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex6-1-result', 'Gợi ý: INSERT INTO HocSinh (HoTen, Lop, DiemTB, GioiTinh) VALUES (\'...\', \'...\', số, \'...\')')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex6-1-result"></div>
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l06')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l05')">← Bài 5</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l07')">Bài 7: UPDATE →</button>
+  </div>
+</div>
+
+<!-- BÀI 7 -->
+<div class="lesson" id="lesson-l07">
+  <span class="lesson-badge">Bài 7 · Chương 2</span>
+  <h2>Cập nhật dữ liệu với UPDATE</h2>
+  <p class="subtitle">Sửa thông tin đã có trong bảng</p>
+
+  <div class="box box-red"><div class="box-title">🚨 Cảnh báo quan trọng NHẤT!</div>
+  Luôn luôn dùng <strong>WHERE</strong> khi UPDATE! Nếu quên WHERE, bạn sẽ cập nhật <strong>TẤT CẢ</strong> hàng trong bảng — rất nguy hiểm và khó hoàn tác!
+  </div>
+
+  <h3>Cú pháp UPDATE</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Cập nhật điểm của học sinh có MaHS = 1</span>
+<span class="kw">UPDATE</span> <span class="tbl">HocSinh</span>
+<span class="kw">SET</span>    <span class="col">DiemTB</span> = <span class="num">9.00</span>
+<span class="kw">WHERE</span>  <span class="col">MaHS</span> = <span class="num">1</span>;
+
+<span class="cm">-- Cập nhật nhiều cột cùng lúc</span>
+<span class="kw">UPDATE</span> <span class="tbl">HocSinh</span>
+<span class="kw">SET</span>    <span class="col">DiemTB</span> = <span class="num">8.50</span>,
+       <span class="col">Lop</span>    = <span class="str">'10A2'</span>
+<span class="kw">WHERE</span>  <span class="col">HoTen</span> = <span class="str">'Nguyễn Văn An'</span>;</code></pre>
+  </div>
+
+  <h3>Ví dụ thực tế</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Tăng điểm tất cả học sinh lớp 10A1 thêm 0.5</span>
+<span class="kw">UPDATE</span> <span class="tbl">HocSinh</span>
+<span class="kw">SET</span>    <span class="col">DiemTB</span> = <span class="col">DiemTB</span> + <span class="num">0.5</span>
+<span class="kw">WHERE</span>  <span class="col">Lop</span> = <span class="str">'10A1'</span>;
+
+<span class="cm">-- Thực hành an toàn: SELECT trước để kiểm tra rồi mới UPDATE</span>
+<span class="cm">-- Bước 1: Xem trước sẽ cập nhật hàng nào</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span> <span class="kw">WHERE</span> <span class="col">Lop</span> = <span class="str">'10A1'</span>;
+<span class="cm">-- Bước 2: Nếu kết quả đúng rồi mới UPDATE</span>
+<span class="kw">UPDATE</span> <span class="tbl">HocSinh</span> <span class="kw">SET</span> <span class="col">DiemTB</span> = <span class="col">DiemTB</span> + <span class="num">0.5</span> <span class="kw">WHERE</span> <span class="col">Lop</span> = <span class="str">'10A1'</span>;</code></pre>
+  </div>
+
+  <div class="box box-green"><div class="box-title">✅ Mẹo an toàn khi UPDATE</div>
+  Trước khi chạy UPDATE, hãy chạy lệnh <strong>SELECT</strong> với cùng điều kiện WHERE để xem bạn sẽ cập nhật những hàng nào. Nếu kết quả đúng thì mới đổi thành UPDATE.
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">1</div><div class="exercise-title">Cập nhật thông tin học sinh</div></div>
+    <p>Viết lệnh cập nhật điểm TB thành <strong>8.75</strong> cho học sinh có <strong>MaHS = 3</strong>.</p>
+    <textarea class="ex-textarea" id="ex7-1" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex7-1', ['update hocsinh set diemtb = 8.75 where mahs = 3', 'update hocsinh set diemtb=8.75 where mahs=3'], 'ex7-1-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex7-1-result', 'Gợi ý: UPDATE HocSinh SET DiemTB = [giá trị] WHERE MaHS = [số]')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex7-1-result"></div>
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l07')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l06')">← Bài 6</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l08')">Bài 8: DELETE →</button>
+  </div>
+</div>
+
+<!-- BÀI 8 -->
+<div class="lesson" id="lesson-l08">
+  <span class="lesson-badge">Bài 8 · Chương 2</span>
+  <h2>Xóa dữ liệu với DELETE</h2>
+  <p class="subtitle">Xóa bản ghi khỏi bảng — hành động không thể hoàn tác!</p>
+
+  <div class="box box-red"><div class="box-title">🚨 CẢNH BÁO TỐI CAO</div>
+  <strong>Không bao giờ</strong> chạy DELETE mà không có WHERE! <code>DELETE FROM HocSinh</code> sẽ xóa sạch <strong>toàn bộ</strong> dữ liệu trong bảng! Không có Ctrl+Z!
+  </div>
+
+  <h3>Cú pháp DELETE</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Xóa học sinh có MaHS = 5</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">MaHS</span> = <span class="num">5</span>;
+
+<span class="cm">-- Xóa tất cả học sinh có điểm dưới 5</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">WHERE</span> <span class="col">DiemTB</span> < <span class="num">5.0</span>;</code></pre>
+  </div>
+
+  <h3>Xóa toàn bộ bảng (TRUNCATE)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- DELETE không có WHERE: chậm nhưng có thể rollback</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">HocSinh</span>;
+
+<span class="cm">-- TRUNCATE: nhanh hơn, reset IDENTITY về 1, KHÔNG thể rollback</span>
+<span class="kw">TRUNCATE TABLE</span> <span class="tbl">HocSinh</span>;</code></pre>
+  </div>
+
+  <h3>Quy trình xóa an toàn</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Bước 1: SELECT trước để chắc chắn đúng hàng cần xóa</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">HocSinh</span> <span class="kw">WHERE</span> <span class="col">MaHS</span> = <span class="num">5</span>;
+
+<span class="cm">-- Bước 2: Nếu đúng rồi mới xóa</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">HocSinh</span> <span class="kw">WHERE</span> <span class="col">MaHS</span> = <span class="num">5</span>;</code></pre>
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l08')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l07')">← Bài 7</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l09')">Bài 9: GROUP BY →</button>
+  </div>
+</div>
+
+<!-- BÀI 9 -->
+<div class="lesson" id="lesson-l09">
+  <span class="lesson-badge">Bài 9 · Chương 3</span>
+  <h2>GROUP BY & Hàm tổng hợp</h2>
+  <p class="subtitle">Tính toán thống kê theo nhóm</p>
+
+  <h3>Các hàm tổng hợp (Aggregate Functions)</h3>
+  <table class="sql-table">
+    <tr><th>Hàm</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+    <tr><td><code style="color:#a78bfa">COUNT(*)</code></td><td>Đếm số hàng</td><td>Có bao nhiêu học sinh?</td></tr>
+    <tr><td><code style="color:#a78bfa">SUM(cột)</code></td><td>Tính tổng</td><td>Tổng doanh thu</td></tr>
+    <tr><td><code style="color:#a78bfa">AVG(cột)</code></td><td>Tính trung bình</td><td>Điểm trung bình</td></tr>
+    <tr><td><code style="color:#a78bfa">MAX(cột)</code></td><td>Giá trị lớn nhất</td><td>Điểm cao nhất</td></tr>
+    <tr><td><code style="color:#a78bfa">MIN(cột)</code></td><td>Giá trị nhỏ nhất</td><td>Điểm thấp nhất</td></tr>
+  </table>
+
+  <h3>Dùng hàm tổng hợp không có GROUP BY</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Tổng số học sinh</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> <span class="str">'Tổng số HS'</span> <span class="kw">FROM</span> <span class="tbl">HocSinh</span>;
+
+<span class="cm">-- Điểm TB của toàn trường</span>
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(<span class="col">DiemTB</span>) <span class="kw">AS</span> <span class="str">'Điểm TB'</span> <span class="kw">FROM</span> <span class="tbl">HocSinh</span>;
+
+<span class="cm">-- Điểm cao nhất và thấp nhất</span>
+<span class="kw">SELECT</span> <span class="fn">MAX</span>(<span class="col">DiemTB</span>) <span class="kw">AS</span> <span class="str">'Cao nhất'</span>, <span class="fn">MIN</span>(<span class="col">DiemTB</span>) <span class="kw">AS</span> <span class="str">'Thấp nhất'</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>;</code></pre>
+  </div>
+
+  <h3>GROUP BY — Tính theo nhóm</h3>
+  <p>GROUP BY nhóm các hàng có cùng giá trị lại, rồi áp dụng hàm tổng hợp cho từng nhóm:</p>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Số học sinh và điểm TB của TỪNG LỚP</span>
+<span class="kw">SELECT</span>
+    <span class="col">Lop</span>,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> <span class="str">'Số học sinh'</span>,
+    <span class="fn">AVG</span>(<span class="col">DiemTB</span>) <span class="kw">AS</span> <span class="str">'Điểm TB'</span>,
+    <span class="fn">MAX</span>(<span class="col">DiemTB</span>) <span class="kw">AS</span> <span class="str">'Điểm cao nhất'</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">GROUP BY</span> <span class="col">Lop</span>;</code></pre>
+  </div>
+
+  <p>Kết quả sẽ như sau:</p>
+  <table class="sql-table">
+    <tr><th>Lop</th><th>Số học sinh</th><th>Điểm TB</th><th>Điểm cao nhất</th></tr>
+    <tr><td>10A1</td><td>3</td><td>7.53</td><td>8.50</td></tr>
+    <tr><td>10A2</td><td>2</td><td>9.35</td><td>9.50</td></tr>
+  </table>
+
+  <h3>HAVING — Lọc sau khi GROUP BY</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Chỉ hiện lớp có điểm TB trên 8.0</span>
+<span class="cm">-- WHERE lọc TRƯỚC khi GROUP BY</span>
+<span class="cm">-- HAVING lọc SAU khi GROUP BY</span>
+<span class="kw">SELECT</span> <span class="col">Lop</span>, <span class="fn">AVG</span>(<span class="col">DiemTB</span>) <span class="kw">AS</span> <span class="str">'Điểm TB'</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">GROUP BY</span> <span class="col">Lop</span>
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(<span class="col">DiemTB</span>) > <span class="num">8.0</span>;
+
+<span class="cm">-- Chỉ hiện lớp có từ 5 học sinh trở lên</span>
+<span class="kw">SELECT</span> <span class="col">Lop</span>, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> <span class="str">'Số HS'</span>
+<span class="kw">FROM</span> <span class="tbl">HocSinh</span>
+<span class="kw">GROUP BY</span> <span class="col">Lop</span>
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) >= <span class="num">5</span>;</code></pre>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">1</div><div class="exercise-title">Thống kê theo giới tính</div></div>
+    <p>Viết lệnh đếm số học sinh theo từng <strong>GioiTinh</strong> (nhóm theo GioiTinh, đếm số hàng).</p>
+    <textarea class="ex-textarea" id="ex9-1" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex9-1', ['select gioitinh, count(*) from hocsinh group by gioitinh', 'select gioitinh, count(*) as \'số hs\' from hocsinh group by gioitinh', 'select gioitinh, count(*) as shs from hocsinh group by gioitinh'], 'ex9-1-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex9-1-result', 'Gợi ý: SELECT GioiTinh, COUNT(*) FROM HocSinh GROUP BY GioiTinh')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex9-1-result"></div>
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l09')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l08')">← Bài 8</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l10')">Bài 10: JOIN →</button>
+  </div>
+</div>
+
+<!-- BÀI 10 -->
+<div class="lesson" id="lesson-l10">
+  <span class="lesson-badge">Bài 10 · Chương 3</span>
+  <h2>Kết hợp bảng với JOIN</h2>
+  <p class="subtitle">Lấy dữ liệu từ nhiều bảng cùng lúc</p>
+
+  <p>Trong thực tế, dữ liệu được lưu ở nhiều bảng khác nhau. JOIN giúp bạn "ghép" chúng lại.</p>
+
+  <h3>Dữ liệu mẫu — 2 bảng</h3>
+  <p><strong>Bảng LopHoc:</strong></p>
+  <table class="sql-table">
+    <tr><th>MaLop</th><th>TenLop</th><th>GiaoVienChuNhiem</th></tr>
+    <tr><td>10A1</td><td>Mười A Một</td><td>Cô Nguyễn Lan</td></tr>
+    <tr><td>10A2</td><td>Mười A Hai</td><td>Thầy Trần Hùng</td></tr>
+  </table>
+  <p><strong>Bảng HocSinh</strong> có cột <code>Lop</code> liên kết đến <code>MaLop</code> của bảng LopHoc.</p>
+
+  <h3>INNER JOIN — Chỉ lấy hàng khớp nhau</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Lấy tên học sinh kèm tên giáo viên chủ nhiệm</span>
+<span class="kw">SELECT</span>
+    <span class="tbl">hs</span>.<span class="col">HoTen</span>             <span class="kw">AS</span> <span class="str">'Học sinh'</span>,
+    <span class="tbl">hs</span>.<span class="col">DiemTB</span>,
+    <span class="tbl">lh</span>.<span class="col">GiaoVienChuNhiem</span>  <span class="kw">AS</span> <span class="str">'Giáo viên CN'</span>
+<span class="kw">FROM</span>       <span class="tbl">HocSinh</span> <span class="kw">AS</span> <span class="tbl">hs</span>
+<span class="kw">INNER JOIN</span> <span class="tbl">LopHoc</span>  <span class="kw">AS</span> <span class="tbl">lh</span>  <span class="kw">ON</span> <span class="tbl">hs</span>.<span class="col">Lop</span> = <span class="tbl">lh</span>.<span class="col">MaLop</span>;</code></pre>
+  </div>
+
+  <div class="box box-blue"><div class="box-title">💡 Giải thích</div>
+  • <code>AS hs</code>: Đặt bí danh (alias) cho bảng để gõ ngắn hơn<br>
+  • <code>ON hs.Lop = lh.MaLop</code>: Điều kiện ghép — cột nào của bảng này liên kết với cột nào của bảng kia<br>
+  • INNER JOIN: Chỉ lấy học sinh có lớp tồn tại trong bảng LopHoc
+  </div>
+
+  <h3>LEFT JOIN — Lấy tất cả bảng trái</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre><code><span class="cm">-- Lấy TẤT CẢ học sinh, kể cả học sinh chưa có lớp</span>
+<span class="cm">-- (Cột lớp sẽ là NULL nếu không khớp)</span>
+<span class="kw">SELECT</span> <span class="tbl">hs</span>.<span class="col">HoTen</span>, <span class="tbl">lh</span>.<span class="col">GiaoVienChuNhiem</span>
+<span class="kw">FROM</span>      <span class="tbl">HocSinh</span> <span class="kw">AS</span> <span class="tbl">hs</span>
+<span class="kw">LEFT JOIN</span> <span class="tbl">LopHoc</span>  <span class="kw">AS</span> <span class="tbl">lh</span> <span class="kw">ON</span> <span class="tbl">hs</span>.<span class="col">Lop</span> = <span class="tbl">lh</span>.<span class="col">MaLop</span>;</code></pre>
+  </div>
+
+  <h3>So sánh các loại JOIN</h3>
+  <table class="sql-table">
+    <tr><th>Loại JOIN</th><th>Kết quả</th></tr>
+    <tr><td>INNER JOIN</td><td>Chỉ hàng có dữ liệu khớp ở CẢ HAI bảng</td></tr>
+    <tr><td>LEFT JOIN</td><td>Tất cả hàng bảng TRÁI + hàng khớp bảng phải (NULL nếu không khớp)</td></tr>
+    <tr><td>RIGHT JOIN</td><td>Tất cả hàng bảng PHẢI + hàng khớp bảng trái (NULL nếu không khớp)</td></tr>
+    <tr><td>FULL JOIN</td><td>Tất cả hàng cả hai bảng (NULL nếu không khớp)</td></tr>
+  </table>
+
+  <button class="complete-btn" onclick="markDone('l10')">✅ Tôi đã hiểu bài này — Tiếp tục!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l09')">← Bài 9</button>
+    <button class="nav-btn nav-btn-next" onclick="showLesson('l11')">Bài 11: Bài tập tổng hợp →</button>
+  </div>
+</div>
+
+<!-- BÀI 11 -->
+<div class="lesson" id="lesson-l11">
+  <span class="lesson-badge">Bài 11 · Tổng hợp</span>
+  <h2>Bài tập tổng hợp</h2>
+  <p class="subtitle">Kết hợp tất cả kiến thức đã học</p>
+
+  <div class="box box-blue"><div class="box-title">📋 Bối cảnh</div>
+  Bạn đang quản lý database của một cửa hàng điện thoại. Hãy viết các câu lệnh SQL để trả lời các yêu cầu sau.
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">1</div><div class="exercise-title">Lấy danh sách sản phẩm</div></div>
+    <p>Lấy <strong>TenSP</strong> và <strong>Gia</strong> từ bảng <strong>SanPham</strong>, sắp xếp theo giá <strong>từ thấp đến cao</strong>.</p>
+    <textarea class="ex-textarea" id="ex11-1" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex11-1', ['select tensp, gia from sanpham order by gia', 'select tensp, gia from sanpham order by gia asc'], 'ex11-1-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex11-1-result', 'Gợi ý: SELECT TenSP, Gia FROM SanPham ORDER BY Gia ASC')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex11-1-result"></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">2</div><div class="exercise-title">Sản phẩm trong tầm giá</div></div>
+    <p>Lấy tất cả thông tin sản phẩm có giá <strong>từ 5.000.000 đến 15.000.000</strong> đồng.</p>
+    <textarea class="ex-textarea" id="ex11-2" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex11-2', ['select * from sanpham where gia between 5000000 and 15000000', 'select * from sanpham where gia >= 5000000 and gia <= 15000000'], 'ex11-2-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex11-2-result', 'Gợi ý: Dùng BETWEEN hoặc >= và <=')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex11-2-result"></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">3</div><div class="exercise-title">Thêm sản phẩm mới</div></div>
+    <p>Thêm sản phẩm: TenSP = <strong>'iPhone 15'</strong>, Gia = <strong>25000000</strong>, HangSX = <strong>'Apple'</strong> vào bảng <strong>SanPham</strong>.</p>
+    <textarea class="ex-textarea" id="ex11-3" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex11-3', ['insert into sanpham (tensp, gia, hangsx) values (\'iphone 15\', 25000000, \'apple\')', 'insert into sanpham(tensp,gia,hangsx) values(\'iphone 15\',25000000,\'apple\')'], 'ex11-3-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex11-3-result', 'Gợi ý: INSERT INTO SanPham (TenSP, Gia, HangSX) VALUES (\'...\', số, \'...\')')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex11-3-result"></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">4</div><div class="exercise-title">Thống kê theo hãng sản xuất</div></div>
+    <p>Đếm số sản phẩm và tính giá trung bình theo từng <strong>HangSX</strong>, chỉ hiện hãng có <strong>hơn 2 sản phẩm</strong>.</p>
+    <textarea class="ex-textarea" id="ex11-4" placeholder="Viết lệnh SQL của bạn ở đây..." style="min-height:110px"></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex11-4', ['select hangsx, count(*), avg(gia) from sanpham group by hangsx having count(*) > 2', 'select hangsx, count(*) as sosp, avg(gia) as giatb from sanpham group by hangsx having count(*) > 2'], 'ex11-4-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex11-4-result', 'Gợi ý: SELECT HangSX, COUNT(*), AVG(Gia) FROM SanPham GROUP BY HangSX HAVING COUNT(*) > 2')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex11-4-result"></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header"><div class="exercise-num">5</div><div class="exercise-title">Cập nhật giá sản phẩm</div></div>
+    <p>Giảm giá <strong>10%</strong> cho tất cả sản phẩm của hãng <strong>'Samsung'</strong>. (Gia mới = Gia * 0.9)</p>
+    <textarea class="ex-textarea" id="ex11-5" placeholder="Viết lệnh SQL của bạn ở đây..."></textarea>
+    <div class="ex-actions">
+      <button class="btn-check" onclick="checkEx('ex11-5', ['update sanpham set gia = gia * 0.9 where hangsx = \'samsung\'', 'update sanpham set gia=gia*0.9 where hangsx=\'samsung\''], 'ex11-5-result')">Kiểm tra</button>
+      <button class="btn-hint" onclick="showHint('ex11-5-result', 'Gợi ý: UPDATE SanPham SET Gia = Gia * 0.9 WHERE HangSX = \'Samsung\'')">Gợi ý</button>
+    </div>
+    <div class="ex-result" id="ex11-5-result"></div>
+  </div>
+
+  <div class="box box-green" style="margin-top:32px"><div class="box-title">🎉 Chúc mừng!</div>
+  Bạn đã học xong các kiến thức SQL cơ bản. Bước tiếp theo:<br><br>
+  • Cài <strong>SQL Server Express</strong> (miễn phí) và <strong>SSMS</strong> để luyện thực tế<br>
+  • Tạo database của riêng bạn và thực hành<br>
+  • Tìm hiểu thêm: Subquery, View, Stored Procedure, Index
+  </div>
+
+  <button class="complete-btn" onclick="markDone('l11')">🏆 Hoàn thành khóa học!</button>
+  <div class="lesson-nav">
+    <button class="nav-btn nav-btn-prev" onclick="showLesson('l10')">← Bài 10</button>
+    <button class="nav-btn nav-btn-next hidden">Hoàn thành!</button>
+  </div>
+</div>
+
+</div>
+</main>
+
+<script>
+const LESSONS = ['l01','l02','l03','l04','l05','l06','l07','l08','l09','l10','l11'];
+const done = new Set(JSON.parse(localStorage.getItem('sqlDone') || '[]'));
+
+function saveDone() { localStorage.setItem('sqlDone', JSON.stringify([...done])); }
+
+function updateProgress() {
+  const pct = Math.round((done.size / LESSONS.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct + '%';
+  LESSONS.forEach(id => {
+    const el = document.getElementById('nav-' + id);
+    if (el) el.classList.toggle('done', done.has(id));
+  });
+}
+
+function markDone(id) {
+  done.add(id); saveDone(); updateProgress();
+  const idx = LESSONS.indexOf(id);
+  if (idx < LESSONS.length - 1) showLesson(LESSONS[idx + 1]);
+}
+
+function showLesson(id) {
+  document.querySelectorAll('.lesson').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('#nav-list a').forEach(el => el.classList.remove('active'));
+  document.getElementById('lesson-' + id).classList.add('active');
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('main').scrollTo(0, 0);
+}
+
+function checkEx(inputId, answers, resultId) {
+  const val = document.getElementById(inputId).value.trim().toLowerCase()
+    .replace(/\s+/g, ' ').replace(/;$/, '');
+  const el = document.getElementById(resultId);
+  el.style.display = 'block';
+  const ok = answers.some(a => val === a.toLowerCase().replace(/\s+/g, ' ').replace(/;$/, ''));
+  if (ok) {
+    el.className = 'ex-result correct';
+    el.innerHTML = '✅ Chính xác! Làm tốt lắm!';
+  } else {
+    el.className = 'ex-result wrong';
+    el.innerHTML = '❌ Chưa đúng. Hãy kiểm tra lại cú pháp và thử lần nữa. (Hoặc nhấn Gợi ý)';
+  }
+}
+
+function showHint(resultId, hint) {
+  const el = document.getElementById(resultId);
+  el.style.display = 'block';
+  el.className = 'ex-result hint';
+  el.innerHTML = '💡 ' + hint;
+}
+
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+updateProgress();
+</script>
+</body>
+</html>
